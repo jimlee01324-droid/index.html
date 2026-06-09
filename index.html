@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>留學生生存日記</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+        background: #101418;
+        color: #f4f1ea;
+        min-height: 100vh;
+    }
+
+    .app {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        background: #171d23;
+        border-right: 1px solid rgba(255,255,255,0.08);
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .brand {
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 18px;
+    }
+
+    .brand h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: 2px;
+    }
+
+    .brand p {
+        margin: 8px 0 0;
+        color: #c7bca7;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .panel {
+        background: rgba(255,255,255,0.045);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    .panel h3 {
+        margin: 0 0 12px;
+        color: #e3c78a;
+        font-size: 16px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 14px;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-row span:first-child {
+        color: #b9b1a4;
+    }
+
+    .info-row span:last-child {
+        text-align: right;
+        font-weight: 600;
+    }
+
+    .progress-wrap {
+        width: 100%;
+        height: 10px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 8px;
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #c9a45c, #e4cf91);
+        transition: width .3s ease;
+    }
+
+    .learned-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 14px;
+        color: #d7d1c7;
+    }
+
+    .learned-item {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .learned-item.done {
+        color: #f0d58c;
+    }
+
+    .side-actions {
+        margin-top: auto;
+        display: grid;
+        gap: 10px;
+    }
+
+    button {
+        cursor: pointer;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 15px;
+        font-weight: 700;
+        background: #e3c78a;
+        color: #121212;
+        transition: transform .16s ease, opacity .16s ease, background .16s ease;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+        opacity: .92;
+    }
+
+    button.secondary {
+        background: rgba(255,255,255,0.08);
+        color: #f4f1ea;
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    button.danger {
+        background: #503538;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .main {
+        padding: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .game-card {
+        width: min(100%, 960px);
+        background: #1b2229;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: 0 28px 80px rgba(0,0,0,0.32);
+    }
+
+    .scene-image {
+        height: 310px;
+        background: #222;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .scene-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: saturate(.9) contrast(1.02) brightness(.78);
+    }
+
+    .scene-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.55));
+    }
+
+    .scene-label {
+        position: absolute;
+        left: 28px;
+        bottom: 22px;
+        z-index: 2;
+        background: rgba(0,0,0,0.45);
+        border: 1px solid rgba(255,255,255,0.14);
+        color: #fff;
+        padding: 9px 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+
+    .content {
+        padding: 34px;
+    }
+
+    .content h2 {
+        margin: 0 0 18px;
+        font-size: 31px;
+        letter-spacing: 1px;
+    }
+
+    .content p {
+        color: #ddd5c8;
+        line-height: 1.9;
+        font-size: 16px;
+        margin: 0 0 15px;
+    }
+
+    .intro-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 14px;
+        margin: 22px 0;
+    }
+
+    .intro-box {
+        background: rgba(255,255,255,0.045);
+        border: 1px solid rgba(255,255,255,0.08);
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .intro-box strong {
+        display: block;
+        color: #e3c78a;
+        margin-bottom: 7px;
+    }
+
+    .choices {
+        display: grid;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .choice {
+        width: 100%;
+        text-align: left;
+        background: rgba(255,255,255,0.07);
+        color: #f8f4ec;
+        border: 1px solid rgba(255,255,255,0.12);
+        line-height: 1.45;
+    }
+
+    .choice:hover {
+        background: rgba(227,199,138,0.14);
+    }
+
+    .feedback {
+        margin-top: 20px;
+        padding: 18px;
+        border-radius: 16px;
+        line-height: 1.8;
+        background: rgba(227,199,138,0.12);
+        border: 1px solid rgba(227,199,138,0.25);
+        color: #f5e5bb;
+        display: none;
+    }
+
+    .small-note {
+        color: #bdb4a6;
+        font-size: 14px;
+        margin-top: 14px;
+    }
+
+    .ending-title {
+        color: #e3c78a;
+    }
+
+    @media (max-width: 860px) {
+        .app {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            border-right: none;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .main {
+            padding: 20px;
+        }
+
+        .intro-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .scene-image {
+            height: 240px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>留學生生存日記</h1>
+            <p>Japanese Student Survival in Taiwan</p>
+        </div>
+
+        <div class="panel">
+            <h3>角色資訊</h3>
+            <div class="info-row"><span>姓名</span><span>Eric</span></div>
+            <div class="info-row"><span>國籍</span><span>日本</span></div>
+            <div class="info-row"><span>身分</span><span>交換學生</span></div>
+            <div class="info-row"><span>目前章節</span><span id="chapterText">封面</span></div>
+        </div>
+
+        <div class="panel">
+            <h3>學習進度</h3>
+            <div class="info-row"><span>完成度</span><span id="progressText">0%</span></div>
+            <div class="progress-wrap">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>已學會</h3>
+            <div class="learned-list" id="learnedList"></div>
+        </div>
+
+        <div class="side-actions">
+            <button onclick="saveGame()">💾 Save</button>
+            <button class="secondary" onclick="loadGame()">📂 Load</button>
+            <button class="danger" onclick="restartGame()">🔄 Restart</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <section class="game-card">
+            <div class="scene-image">
+                <img id="sceneImg" src="" alt="場景圖片">
+                <div class="scene-label" id="sceneLabel">封面</div>
+            </div>
+            <div class="content" id="content"></div>
+        </section>
+    </main>
+</div>
+
+<script>
+const chapters = [
+    {
+        id: 0,
+        title: "封面",
+        scene: "遊戲介紹",
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80",
+        intro: true
+    },
+    {
+        id: 1,
+        title: "第一章：初到台灣",
+        scene: "桃園機場",
+        image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=80",
+        question: "Eric 剛抵達桃園機場，準備前往學校宿舍。他第一次來台灣，還不熟悉交通。這時最適合先做什麼？",
+        options: [
+            { text: "A. 先確認學校提供的接駁資訊，或查詢機場捷運、公車與計程車路線。", correct: true, explain: "正確。剛到陌生國家時，先確認交通方式最安全，也能避免搭錯車或花太多錢。" },
+            { text: "B. 隨便搭一台計程車，不用確認價格與目的地。", correct: false, explain: "不太適合。搭計程車前應該先確認目的地、費用與路線，外籍生剛到台灣時更需要注意。" },
+            { text: "C. 直接離開機場，到了外面再想辦法。", correct: false, explain: "不建議。機場內資訊比較完整，有服務台、交通指示與網路，適合先查清楚再出發。" }
+        ],
+        learned: "初到台灣交通"
+    },
+    {
+        id: 2,
+        title: "第二章：尋找教室",
+        scene: "校園",
+        image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=80",
+        question: "開學第一天，Eric 找不到教室。他想向台灣同學問路，哪一句最自然、最禮貌？",
+        options: [
+            { text: "A. 不好意思，請問這間教室怎麼走？", correct: true, explain: "正確。『不好意思』和『請問』是台灣常見的禮貌開頭，問路時很自然。" },
+            { text: "B. 你帶我去。", correct: false, explain: "這句太直接，容易讓對方覺得有壓力。可以先用『不好意思，請問……』開頭。" },
+            { text: "C. 教室在哪？快說。", correct: false, explain: "語氣不禮貌。台灣日常互動很重視語氣與禮貌用語。" }
+        ],
+        learned: "問路用語"
+    },
+    {
+        id: 3,
+        title: "第三章：第一次搭捷運",
+        scene: "捷運站",
+        image: "https://images.unsplash.com/photo-1565019192839-5153549e38d4?auto=format&fit=crop&w=1400&q=80",
+        question: "Eric 要搭捷運去市區，同學建議他買悠遊卡。悠遊卡在台灣主要可以用來做什麼？",
+        options: [
+            { text: "A. 搭捷運、公車，也能在部分商店付款。", correct: true, explain: "正確。悠遊卡是台灣很常見的交通卡，也常用於超商、小額消費。" },
+            { text: "B. 只能拿來進入學校圖書館。", correct: false, explain: "不正確。悠遊卡主要用途是交通與小額付款，不只是校園用途。" },
+            { text: "C. 只能用來搭飛機。", correct: false, explain: "不正確。悠遊卡不能拿來搭飛機，主要是捷運、公車、部分火車與商店付款。" }
+        ],
+        learned: "悠遊卡"
+    },
+    {
+        id: 4,
+        title: "第四章：超商生活",
+        scene: "便利商店",
+        image: "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1400&q=80",
+        question: "Eric 在超商結帳時，店員問：『要載具嗎？』Eric 應該理解成什麼意思？",
+        options: [
+            { text: "A. 店員在問要不要把電子發票存到手機條碼或會員載具。", correct: true, explain: "正確。台灣的『載具』常指電子發票載具，可以儲存發票並參加統一發票兌獎。" },
+            { text: "B. 店員在問要不要買交通工具。", correct: false, explain: "不對。在超商結帳時，『載具』通常不是交通工具，而是電子發票儲存工具。" },
+            { text: "C. 店員在問要不要租房子。", correct: false, explain: "不對。這和租房無關，是台灣超商常見的結帳用語。" }
+        ],
+        learned: "載具與發票"
+    },
+    {
+        id: 5,
+        title: "第五章：台灣夜市文化",
+        scene: "夜市",
+        image: "https://images.unsplash.com/photo-1546484959-fbb9ee8724e8?auto=format&fit=crop&w=1400&q=80",
+        question: "Eric 第一次去夜市，看到很多人在攤位前排隊。這時最適合的行為是什麼？",
+        options: [
+            { text: "A. 先看菜單，排隊等候，輪到自己時再點餐。", correct: true, explain: "正確。台灣夜市常見排隊文化，先看菜單、排隊、輪到再點餐是比較自然的方式。" },
+            { text: "B. 直接走到最前面點餐。", correct: false, explain: "不適合。插隊在台灣通常會被認為不禮貌，尤其熱門攤位更要排隊。" },
+            { text: "C. 大聲叫老闆，不管前面有沒有人。", correct: false, explain: "不建議。夜市雖然熱鬧，但仍需要尊重排隊順序。" }
+        ],
+        learned: "夜市排隊文化"
+    },
+    {
+        id: 6,
+        title: "第六章：認識台灣朋友",
+        scene: "朋友聊天",
+        image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=80",
+        question: "台灣同學問 Eric：『你是哪裡人？』Eric 想自然地回答，哪一句最適合？",
+        options: [
+            { text: "A. 我是日本來的交換學生，很高興認識你。", correct: true, explain: "正確。這句完整、自然，也能開啟後續聊天。" },
+            { text: "B. 日本。", correct: false, explain: "可以理解，但太簡短。若想建立關係，完整回答會更自然。" },
+            { text: "C. 你問這個做什麼？", correct: false, explain: "這句容易讓人覺得防衛心很強，不太適合第一次聊天。" }
+        ],
+        learned: "自我介紹"
+    },
+    {
+        id: 7,
+        title: "第七章：租屋挑戰",
+        scene: "租屋處",
+        image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1400&q=80",
+        question: "Eric 去看房，房東說押金兩個月、水電另計。簽約前 Eric 最應該先確認什麼？",
+        options: [
+            { text: "A. 租約內容、押金退還條件、水電費計算方式。", correct: true, explain: "正確。租屋前一定要確認租約、押金、水電與退租規定，避免未來爭議。" },
+            { text: "B. 只要房間看起來漂亮就立刻付錢。", correct: false, explain: "不建議。房間外觀不是唯一重點，合約與費用條件更重要。" },
+            { text: "C. 不用看合約，口頭說好就可以。", correct: false, explain: "不安全。租屋最好有書面契約，才能保障雙方權益。" }
+        ],
+        learned: "租屋注意事項"
+    },
+    {
+        id: 8,
+        title: "第八章：台灣生活畢業考驗",
+        scene: "畢業挑戰",
+        image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1400&q=80",
+        question: "經過一段時間的生活，Eric 已經學會許多台灣日常知識。遇到新情境時，最好的態度是什麼？",
+        options: [
+            { text: "A. 保持禮貌、主動詢問、確認規則後再行動。", correct: true, explain: "正確。外籍生在台灣生活時，禮貌、主動學習與確認資訊是最重要的生存能力。" },
+            { text: "B. 完全照自己國家的習慣，不需要理解台灣文化。", correct: false, explain: "不適合。留學生活需要理解當地文化，才能減少誤會並融入環境。" },
+            { text: "C. 遇到不懂的事情就逃避。", correct: false, explain: "不建議。真正的學習來自面對問題、詢問與練習。" }
+        ],
+        learned: "台灣生活適應"
+    }
+];
+
+let state = {
+    current: 0,
+    completed: [],
+    learned: [],
+    progress: 0
+};
+
+const learnedTopics = [
+    "初到台灣交通",
+    "問路用語",
+    "悠遊卡",
+    "載具與發票",
+    "夜市排隊文化",
+    "自我介紹",
+    "租屋注意事項",
+    "台灣生活適應"
+];
+
+function updateSidebar() {
+    const chapter = chapters[state.current];
+    document.getElementById("chapterText").textContent = chapter ? chapter.title.replace("：", " ") : "封面";
+
+    const percent = Math.round((state.completed.length / 8) * 100);
+    state.progress = percent;
+    document.getElementById("progressText").textContent = percent + "%";
+    document.getElementById("progressBar").style.width = percent + "%";
+
+    const list = document.getElementById("learnedList");
+    list.innerHTML = "";
+    learnedTopics.forEach(topic => {
+        const div = document.createElement("div");
+        div.className = "learned-item" + (state.learned.includes(topic) ? " done" : "");
+        div.innerHTML = `<span>${state.learned.includes(topic) ? "✓" : "□"}</span><span>${topic}</span>`;
+        list.appendChild(div);
+    });
+}
+
+function render() {
+    const chapter = chapters[state.current];
+    document.getElementById("sceneImg").src = chapter.image;
+    document.getElementById("sceneImg").alt = chapter.scene;
+    document.getElementById("sceneLabel").textContent = chapter.scene;
+    updateSidebar();
+
+    const content = document.getElementById("content");
+
+    if (chapter.intro) {
+        content.innerHTML = `
+            <h2>留學生生存日記</h2>
+            <p>你將扮演一位來自日本的交換學生 Eric，第一次來到台灣生活與學習。</p>
+            <p>在這段留學旅程中，你會遇到許多真實情境：找教室、搭捷運、超商購物、夜市點餐、認識台灣朋友，以及租房時需要注意的細節。</p>
+            <p>每一個關卡都有三個選項。答對即可前進；答錯時，系統會告訴你原因，並要求你重新作答，直到真正理解為止。</p>
+
+            <div class="intro-grid">
+                <div class="intro-box">
+                    <strong>遊戲目標</strong>
+                    完成八個台灣生活挑戰，幫助 Eric 適應留學生活。
+                </div>
+                <div class="intro-box">
+                    <strong>學習重點</strong>
+                    學習台灣交通、校園生活、購物用語、人際互動與租屋常識。
+                </div>
+                <div class="intro-box">
+                    <strong>玩法方式</strong>
+                    閱讀情境，選出最適合的回答或行動。
+                </div>
+                <div class="intro-box">
+                    <strong>挑戰規則</strong>
+                    每題三個選項，答錯必須重新作答。
+                </div>
+            </div>
+
+            <div class="choices">
+                <button onclick="goChapter(1)">開始 Eric 的台灣留學生活</button>
+            </div>
+        `;
+        return;
+    }
+
+    content.innerHTML = `
+        <h2>${chapter.title}</h2>
+        <p>${chapter.question}</p>
+        <div class="choices">
+            ${chapter.options.map((op, index) => `<button class="choice" onclick="chooseAnswer(${index})">${op.text}</button>`).join("")}
+        </div>
+        <div class="feedback" id="feedback"></div>
+    `;
+}
+
+function chooseAnswer(index) {
+    const chapter = chapters[state.current];
+    const option = chapter.options[index];
+    const feedback = document.getElementById("feedback");
+
+    feedback.style.display = "block";
+
+    if (option.correct) {
+        if (!state.completed.includes(chapter.id)) {
+            state.completed.push(chapter.id);
+        }
+        if (!state.learned.includes(chapter.learned)) {
+            state.learned.push(chapter.learned);
+        }
+
+        feedback.innerHTML = `
+            <strong>答對了！</strong><br>
+            ${option.explain}<br><br>
+            <button onclick="nextChapter()">${state.current >= 8 ? "查看結局" : "前往下一章"}</button>
+        `;
+        updateSidebar();
+    } else {
+        feedback.innerHTML = `
+            <strong>再想想看。</strong><br>
+            ${option.explain}<br><br>
+            <span class="small-note">請重新選擇，直到你找到最適合的做法。</span>
+        `;
+    }
+}
+
+function nextChapter() {
+    if (state.current >= 8) {
+        renderEnding();
+    } else {
+        state.current += 1;
+        render();
+    }
+}
+
+function goChapter(id) {
+    state.current = id;
+    render();
+}
+
+function renderEnding() {
+    document.getElementById("sceneImg").src = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=80";
+    document.getElementById("sceneLabel").textContent = "結局";
+    document.getElementById("chapterText").textContent = "結局";
+    const content = document.getElementById("content");
+
+    let title = "生活適應中";
+    let desc = "Eric 完成了大部分挑戰，對台灣生活有了基本理解。";
+
+    if (state.completed.length >= 8) {
+        title = "台灣生活達人";
+        desc = "Eric 成功完成所有挑戰，學會了交通、購物、問路、社交與租屋等重要生活能力。他不只是完成交換生活，也真正理解了台灣的日常文化。";
+    } else if (state.completed.length >= 5) {
+        title = "交換生代表";
+        desc = "Eric 已經能適應多數台灣生活情境，雖然還有一些地方需要練習，但已經建立很好的基礎。";
+    }
+
+    content.innerHTML = `
+        <h2 class="ending-title">${title}</h2>
+        <p>${desc}</p>
+        <p>完成章節：${state.completed.length} / 8</p>
+        <p>學習進度：${Math.round((state.completed.length / 8) * 100)}%</p>
+        <div class="choices">
+            <button onclick="restartGame()">重新開始</button>
+        </div>
+    `;
+    updateSidebar();
+}
+
+function saveGame() {
+    localStorage.setItem("liuxueshengSurvivalDiary", JSON.stringify(state));
+    alert("遊戲已儲存！");
+}
+
+function loadGame() {
+    const saved = localStorage.getItem("liuxueshengSurvivalDiary");
+    if (!saved) {
+        alert("目前沒有儲存紀錄。");
+        return;
+    }
+    state = JSON.parse(saved);
+    render();
+    alert("已讀取儲存紀錄！");
+}
+
+function restartGame() {
+    const ok = confirm("確定要重新開始嗎？目前進度將會清除。");
+    if (!ok) return;
+    localStorage.removeItem("liuxueshengSurvivalDiary");
+    state = {
+        current: 0,
+        completed: [],
+        learned: [],
+        progress: 0
+    };
+    render();
+}
+
+render();
+</script>
+</body>
+</html>
